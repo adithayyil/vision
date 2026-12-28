@@ -1,0 +1,170 @@
+/* vision. After hue (hue.youlikemodernart.com) and ndg.is: one 13px type size, an 18px
+   baseline, twelve columns. Settings take two columns, the work takes ten. */
+:root {
+  --u: 6px; --line: 18px; --m: 16px; --g: 16px;
+  --fg: #000; --bg: #fff; --gray: #666; --light: #777; --rule: #ddd; --link: #00e;
+  --tile-gap: 1px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  font: 13px/var(--line) Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--fg); background: var(--bg); font-feature-settings: "tnum" 1;
+}
+main { flex: 1; outline: none; }
+p, figure, dl, dd, h1, h2, ol, ul { margin: 0; padding: 0; }
+h1, h2 { font: inherit; }
+ul { list-style: none; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 1px solid var(--link); outline-offset: 2px; }
+img { display: block; }
+.gray { color: var(--gray); }
+.lbl { display: block; color: var(--light); }
+.text-button {
+  color: var(--link); padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.text-button:hover { color: var(--fg); }
+.text-button:disabled { color: var(--light); cursor: default; text-decoration: none; }
+
+/* Header: one line. The wordmark, then the open channel. */
+.top {
+  position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; gap: var(--g);
+  padding: 12px var(--m); background: var(--bg);
+}
+.header-links { display: flex; gap: var(--g); min-width: 0; }
+.wordmark { color: var(--fg); text-decoration: none; font-weight: 600; }
+.top .ch { color: var(--fg); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top .ch:hover { text-decoration: underline; }
+.header-right { flex: none; display: flex; gap: var(--g); }
+.foot { display: flex; justify-content: space-between; gap: var(--g); padding: 54px var(--m) 36px; color: var(--gray); }
+.foot a { color: inherit; }
+.loader { margin: calc(4 * var(--u)) var(--m); color: var(--gray); }
+
+/* Layout */
+.wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); padding: var(--u) var(--m) 0; }
+.side { grid-column: 1 / 3; position: sticky; top: calc(42px + var(--u)); align-self: start; min-width: 0; }
+.side > div { margin-bottom: var(--line); }
+.work { grid-column: 3 / 13; padding-top: var(--line); min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: var(--g); }
+
+/* Landing */
+.intro { grid-column: span 4; }
+.intro p { margin-bottom: var(--line); max-width: 46ch; }
+.how { grid-column: span 6; }
+.how p { margin-bottom: var(--line); max-width: 60ch; }
+.open { display: flex; gap: 12px; align-items: baseline; max-width: 60ch; }
+.open input, .field input {
+  all: unset; flex: 1; min-width: 0; height: var(--line); box-shadow: inset 0 -1px var(--fg); font: inherit; width: 100%;
+}
+.open input::placeholder, .field input::placeholder { color: var(--light); }
+.open button { all: unset; color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.open button:hover { color: var(--fg); }
+.err { color: #c00; margin-top: var(--line); }
+.err:empty { display: none; }
+.note { color: var(--gray); margin-bottom: var(--line); }
+
+.section { margin-top: calc(3 * var(--line)); }
+.section > .lbl { margin-bottom: var(--line); }
+
+/* Ruled rows: a channel per row, title, by, count, then a strip of its blocks. */
+.rows { margin-top: calc(-1 * var(--u)); padding-bottom: var(--u); }
+.rows > a { display: block; color: inherit; text-decoration: none; border-top: 1px solid var(--fg); padding: 5px 0 calc(2 * var(--u)); }
+.rows > a:last-child { box-shadow: inset 0 -1px var(--fg); }
+.rows.light > a { border-top-color: var(--rule); }
+.rows.light > a:last-child { box-shadow: inset 0 -1px var(--rule); }
+.rows .t { grid-column: span 4; min-width: 0; color: var(--link); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.rows > a:hover .t { color: var(--fg); }
+.rows .by { grid-column: span 4; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rows .n { grid-column: span 2; text-align: right; color: var(--gray); white-space: nowrap; }
+.strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--tile-gap); margin-top: var(--line); }
+.strip span { aspect-ratio: 1; background: #f2f2f2; overflow: hidden; }
+.strip img { width: 100%; height: 100%; object-fit: cover; }
+
+/* View switch: options on a hairline track, a black bar that slides to the chosen one. */
+.sl { position: relative; display: flex; flex-direction: column; padding-left: 12px; }
+.sl > .track { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--rule); pointer-events: none; }
+.sl > .bar {
+  position: absolute; left: -1px; top: 0; width: 3px; border-radius: 1px; background: var(--fg); pointer-events: none;
+  height: var(--on-h, 0px); transform: translateY(var(--on-y, 0px)); opacity: 0;
+  transition: transform .15s ease, height .15s ease, opacity .5s ease;
+}
+.sl > .bar[data-placed] { opacity: 1; }
+.sl > button { all: unset; cursor: pointer; color: var(--light); }
+.sl > button[aria-current="true"] { color: var(--fg); }
+@media (hover: hover) { .sl > button:hover { color: var(--fg); } }
+.sl > button:focus-visible { outline: 1px solid var(--link); outline-offset: 2px; }
+.sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+
+.field { display: block; }
+.field input { display: block; }
+.actions { display: flex; flex-direction: column; align-items: flex-start; }
+
+/* The board: a sheet of paper, elements placed by board.js in board pixels. */
+.stagebox { display: flex; justify-content: flex-start; }
+.board {
+  position: relative; overflow: hidden; flex: none;
+  box-shadow: 0 0 0 1px var(--rule);
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-feature-settings: "tnum" 1;
+}
+.board .b-img, .board .b-text { position: absolute; cursor: grab; }
+.board .b-img img { width: 100%; height: 100%; }
+.board .b-text { text-align: center; overflow: hidden; }
+.board .b-label { position: absolute; white-space: nowrap; }
+.board .b-empty { position: absolute; display: flex; align-items: center; justify-content: center; }
+.board .b-x {
+  all: unset; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; line-height: 17px; text-align: center;
+  background: #fff; color: #000; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity .12s ease;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.08);
+}
+.board .b-img:hover .b-x, .board .b-text:hover .b-x, .board .b-x:focus-visible { opacity: 1; }
+.board .dragging { opacity: .35; }
+.board .over { outline: 1px solid var(--link); outline-offset: -1px; }
+
+.boardmeta { display: flex; justify-content: space-between; gap: var(--g); margin-top: var(--line); color: var(--gray); }
+
+/* The channel's blocks, to pick from. Picked ones carry their place on the board. */
+.pool { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--tile-gap); }
+.pool button {
+  all: unset; position: relative; aspect-ratio: 1; cursor: pointer; background: #f2f2f2; overflow: hidden;
+}
+.pool img { width: 100%; height: 100%; object-fit: cover; transition: opacity .12s ease; }
+.pool .txt { position: absolute; inset: 0; padding: 6px; font-size: 10px; line-height: 13px; color: #444; overflow: hidden; }
+.pool button[aria-pressed="true"] img, .pool button[aria-pressed="true"] .txt { opacity: .28; }
+.pool button[aria-pressed="true"]::after {
+  content: attr(data-n); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #000;
+}
+.pool button:focus-visible { outline: 1px solid var(--link); outline-offset: -1px; }
+.poolhead { display: flex; justify-content: space-between; gap: var(--g); margin: calc(2 * var(--line)) 0 var(--line); }
+.poolhead .gray { white-space: nowrap; }
+.poolfoot { margin-top: var(--line); }
+
+/* Phones: one column, settings above the work. */
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side, .work { grid-column: 1 / -1; position: static; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--g); padding-top: var(--line); }
+  .side > .wide { grid-column: 1 / -1; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .intro, .how { grid-column: 1 / -1; }
+  .rows .cols { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .rows .t { grid-column: span 7; }
+  .rows .by { display: none; }
+  .rows .n { grid-column: span 3; }
+  .strip { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .strip span:nth-child(n+9) { display: none; }
+  .pool { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* The maker on a phone: the board first, then its settings, then the blocks to pick. */
+  .maker .work { display: contents; }
+  .maker .stagebox, .maker .boardmeta { order: 0; }
+  .maker .stagebox { padding-top: var(--line); }
+  .maker .side { order: 1; padding-top: calc(2 * var(--line)); }
+  .maker .poolhead, .maker .pool, .maker .poolfoot { order: 2; }
+  .boardmeta .hint { display: none; }
+}
+/* Touch screens have no hover: keep the remove buttons showing. */
+@media (hover: none) { .board .b-x { opacity: .9; } }
