@@ -31,6 +31,16 @@ function switchHTML(name, options, current, { h = false } = {}) {
       `${o.swatch ? `<span class="sw" style="background:${o.swatch}"></span>` : ""}${esc(o.label)}</button>`).join("") +
     `</div>`;
 }
+// Re-place bars without animating (after web fonts load and change the labels' widths).
+function snapBars(root = document) {
+  const bars = [...root.querySelectorAll(".sl > .bar[data-placed]")];
+  bars.forEach(b => { b.style.transition = "none"; });
+  placeBars(root);
+  bars.forEach(b => { const cs = getComputedStyle(b); void (cs.width + cs.transform + cs.height); b.style.transition = ""; });
+}
+document.fonts?.addEventListener?.("loadingdone", () => snapBars());
+document.fonts?.ready.then(() => snapBars());
+
 function placeBars(root = document) {
   root.querySelectorAll(".sl").forEach(sl => {
     const on = sl.querySelector('button[aria-checked="true"]'), bar = sl.querySelector(".bar");
@@ -42,6 +52,39 @@ function placeBars(root = document) {
     requestAnimationFrame(() => bar.setAttribute("data-placed", ""));
   });
 }
+// Replace a panel's HTML without replaying the switches' fade-in: each bar starts where
+// the old one was, so only a switch whose value changed slides. Scroll position and the
+// focused control survive too.
+function rerender(el, html) {
+  const prev = {};
+  el.querySelectorAll(".sl").forEach(sl => {
+    const b = sl.querySelector(".bar");
+    if (b?.hasAttribute("data-placed")) prev[sl.dataset.switch] = b.style.cssText;
+  });
+  const a = document.activeElement;
+  const focus = el.contains(a) ? (a.closest(".sl") ? `[data-switch="${a.closest(".sl").dataset.switch}"] [data-value="${a.dataset.value}"]`
+    : a.dataset.text ? `[data-text="${a.dataset.text}"]` : a.dataset.range ? `[data-range="${a.dataset.range}"]` : null) : null;
+  const scroll = el.scrollTop;
+  el.innerHTML = html;
+  el.scrollTop = scroll;
+  const bars = [];
+  el.querySelectorAll(".sl").forEach(sl => {
+    const css = prev[sl.dataset.switch];
+    if (css == null) return;
+    const b = sl.querySelector(".bar");
+    b.style.cssText = css;
+    b.style.transition = "none";
+    b.setAttribute("data-placed", "");
+    bars.push(b);
+  });
+  // Resolve each bar's style at its old position before transitions come back on;
+  // a layout flush alone can skip them, and they'd animate in from zero width.
+  bars.forEach(b => { const cs = getComputedStyle(b); void (cs.width + cs.transform + cs.height + cs.opacity); });
+  bars.forEach(b => { b.style.transition = ""; });
+  placeBars(el);
+  if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
+}
+
 function rangeHTML(name, label, value, min, max, show) {
   return `<label class="range"><span class="lbl">${esc(label)} <span class="val" data-val="${name}">${esc(show(value))}</span></span>` +
     `<input type="range" data-range="${name}" min="${min}" max="${max}" step="1" value="${value}"></label>`;
@@ -345,7 +388,7 @@ async function boardView(slug, myNav) {
 
   function renderSide() {
     const cellFit = ["grid", "feature"].includes(s.layout);
-    side.innerHTML =
+    rerender(side,
       group("text", "Text", `
         <label class="field"><span class="lbl">Title</span><input data-text="title" value="${esc(board.title)}" spellcheck="false"></label>
         <label class="field"><span class="lbl">Subtitle</span><input data-text="subtitle" value="${esc(board.subtitle)}" spellcheck="false"></label>
@@ -378,8 +421,7 @@ async function boardView(slug, myNav) {
       group("export", "Export", `
         <div class="ctl"><span class="lbl">Size</span>${switchHTML("exportSize", [{ value: "standard", label: "2400" }, { value: "large", label: "3600" }, { value: "max", label: "6000" }], s.exportSize, { h: true })}</div>
         <p class="gray small">Pixels on the long side. Very large boards may be scaled down on phones.</p>
-        <p class="ctl"><button class="text-button" type="button" id="a-reset">Reset style</button></p>`);
-    placeBars(side);
+        <p class="ctl"><button class="text-button" type="button" id="a-reset">Reset style</button></p>`));
   }
 
   // --- drawing ---
@@ -424,7 +466,7 @@ async function boardView(slug, myNav) {
       const on = Math.abs((it.fx ?? 0.5) - fx) < 0.01 && Math.abs((it.fy ?? 0.5) - fy) < 0.01;
       return `<button type="button" class="dot${on ? " on" : ""}" data-focus="${fx},${fy}" aria-label="focus ${fx},${fy}"></button>`;
     })).join("");
-    selbar.innerHTML = `
+    rerender(selbar, `
       <div class="selhead"><span><b>№ ${selected + 1}</b> <span class="gray">${esc(isText ? "text" : (it.title || "image").slice(0, 60))}</span></span>
         <span class="acts">
           <button class="text-button" type="button" data-sel="prev" ${selected === 0 ? "disabled" : ""}>← Earlier</button>
@@ -439,14 +481,14 @@ async function boardView(slug, myNav) {
           <input data-item="caption" value="${esc(it.caption || "")}" placeholder="${esc(isText ? "" : (it.title || ""))}" spellcheck="false"></label>
         ${isText ? "" : `<div class="ctl"><span class="lbl">Fit</span>${switchHTML("itemfit", [{ value: "auto", label: "Default" }, { value: "cover", label: "Crop" }, { value: "contain", label: "Whole" }], fitNow, { h: true })}</div>
         <div class="ctl"><span class="lbl">Crop focus</span><div class="focus">${focus}</div></div>`}
-      </div>`;
-    placeBars(selbar);
+      </div>`);
   }
   const update = () => { draw(); drawPool(); drawSel(); save(); };
   const select = i => { selected = i; draw(); drawSel(); };
 
   renderSide();
   draw(); drawPool(); drawSel(); // first paint: nothing saved until you change something
+  placeBars($(".poolhead"));
   syncHistory();
   if (navigator.clipboard?.write && window.ClipboardItem) $("#a-copy").hidden = false;
 
