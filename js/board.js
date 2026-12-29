@@ -206,6 +206,11 @@ export function model(board, W) {
       if (h > ch) { h = ch; w = h * a; }
       x = cx + (cw - w) / 2; y = cy + (ch - h) / 2;
     }
+    // Small blocks sit inset in their cell (salon sizes its own blocks).
+    if (it.size === "s" && !b.own) {
+      const k = 0.66;
+      x += w * (1 - k) / 2; y += h * (1 - k) / 2; w *= k; h *= k;
+    }
     const r = Math.min(radius, w / 2, h / 2);
     if (it.kind === "text") {
       const size = Math.max(6, Math.min(area * 0.016 * qs, w * 0.075 * qs));
@@ -273,16 +278,17 @@ export function renderDOM(el, m, { selected = -1 } = {}) {
   const parts = m.els.map(e => {
     const box = `left:${px(e.x)};top:${px(e.y)};width:${px(e.w)};height:${px(e.h)};border-radius:${px(e.r || 0)}`;
     const sel = e.i === selected ? " sel" : "";
+    const handle = sel ? `<span class="b-handle" aria-hidden="true"></span>` : "";
     if (e.type === "img") {
       return `<div class="b-tile b-img${sel}" data-i="${e.i}" tabindex="-1" style="${box}">` +
         `<img src="${esc(e.item.src)}" alt="${esc(e.item.title)}" draggable="false" decoding="async" ` +
-        `style="object-position:${(e.fx * 100).toFixed(1)}% ${(e.fy * 100).toFixed(1)}%;filter:${cssFilter(e.filter)}"></div>`;
+        `style="object-position:${(e.fx * 100).toFixed(1)}% ${(e.fy * 100).toFixed(1)}%;filter:${cssFilter(e.filter)}">${handle}</div>`;
     }
     if (e.type === "text") {
       const top = (e.h - e.lines.length * e.lh) / 2;
       return `<div class="b-tile b-text${sel}" data-i="${e.i}" tabindex="-1" style="${box};background:${e.tone || "transparent"};` +
         `font-family:${esc(e.family)};font-size:${px(e.size)};line-height:${px(e.lh)}">` +
-        `<div style="position:absolute;left:0;right:0;top:${px(top)}">${e.lines.map(l => `<div>${esc(l)}</div>`).join("")}</div></div>`;
+        `<div style="position:absolute;left:0;right:0;top:${px(top)}">${e.lines.map(l => `<div>${esc(l)}</div>`).join("")}</div>${handle}</div>`;
     }
     const pos = e.align === "right" ? `right:${px(m.W - e.x)}` : e.align === "center" ? `left:0;right:0;text-align:center` : `left:${px(e.x)}`;
     return `<div class="b-label" style="${pos};top:${px(e.y)};font-family:${esc(e.family)};font-size:${px(e.size)};` +

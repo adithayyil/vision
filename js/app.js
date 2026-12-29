@@ -246,6 +246,8 @@ async function loadFeatured() {
 // --- the board maker ---------------------------------------------------------------
 
 const MAX_ON_BOARD = 60;
+const SIZES = ["s", "m", "l", "xl"];
+const SIZE_LABELS = { s: "Small", m: "Normal", l: "Large", xl: "Huge" };
 const EXPORT_SIZES = { standard: 2400, large: 3600, max: 6000 };
 
 function nextYear() {
@@ -477,6 +479,7 @@ async function boardView(slug, myNav) {
         </span></div>
       <div class="selbody">
         ${isText ? `<label class="field wide"><span class="lbl">Text</span><textarea data-item="text" rows="3">${esc(it.text)}</textarea></label>` : ""}
+        <div class="ctl wide"><span class="lbl">Size <span class="gray">(or drag the corner, or press + and −)</span></span>${switchHTML("itemsize", SIZES.map(v => ({ value: v, label: SIZE_LABELS[v] })), it.size || "m", { h: true })}</div>
         <label class="field wide"><span class="lbl">Caption ${s.captions === "off" ? `<span class="gray">(turn captions on to show it)</span>` : ""}</span>
           <input data-item="caption" value="${esc(it.caption || "")}" placeholder="${esc(isText ? "" : (it.title || ""))}" spellcheck="false"></label>
         ${isText ? "" : `<div class="ctl"><span class="lbl">Fit</span>${switchHTML("itemfit", [{ value: "auto", label: "Default" }, { value: "cover", label: "Crop" }, { value: "contain", label: "Whole" }], fitNow, { h: true })}</div>
@@ -653,6 +656,19 @@ async function boardView(slug, myNav) {
     selected = follow ? to : keep ? board.items.indexOf(keep) : -1;
     update();
   };
+  const setSize = (i, size, record = true) => {
+    const it = board.items[i];
+    if (!it || (it.size || "m") === size) return false;
+    if (record) commit();
+    if (size === "m") delete it.size; else it.size = size;
+    return true;
+  };
+  const stepSize = d => {
+    const it = board.items[selected];
+    if (!it) return;
+    const k = Math.max(0, Math.min(SIZES.length - 1, SIZES.indexOf(it.size || "m") + d));
+    if (setSize(selected, SIZES[k])) { draw(); drawSel(); save(); }
+  };
   const removeSel = () => {
     if (selected < 0) return;
     commit(); board.items.splice(selected, 1); selected = -1; update();
@@ -669,6 +685,8 @@ async function boardView(slug, myNav) {
       const [fx, fy] = f.dataset.focus.split(",").map(Number);
       commit(); Object.assign(board.items[selected], { fx, fy }); draw(); drawSel(); save();
     }
+    const z = e.target.closest('[data-switch="itemsize"] > button');
+    if (z && setSize(selected, z.dataset.value)) { draw(); drawSel(); save(); }
     const b = e.target.closest('[data-switch="itemfit"] > button');
     if (b) {
       commit();
@@ -697,8 +715,20 @@ async function boardView(slug, myNav) {
     boardEl.classList.remove("is-dragging");
     drag = null;
   };
+  let resize = null;
   boardEl.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
+    if (e.target.closest(".b-handle") && selected >= 0) {
+      e.preventDefault();
+      const r = e.target.closest(".b-tile").getBoundingClientRect();
+      const it = board.items[selected];
+      const span = { l: 2, xl: 3 }[it.size] || 1;
+      resize = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, start: SIZES.indexOf(it.size || "m"),
+                 unit: Math.max(24, Math.min(r.width, r.height) / span * 0.55), committed: false };
+      try { boardEl.setPointerCapture(e.pointerId); } catch {}
+      boardEl.classList.add("is-resizing");
+      return;
+    }
     const tile = e.target.closest(".b-tile");
     if (!tile) { if (selected >= 0) select(-1); return; }
     const touch = e.pointerType === "touch";
@@ -706,6 +736,12 @@ async function boardView(slug, myNav) {
     if (touch) drag.timer = setTimeout(() => { if (drag) { drag.armed = true; tile.classList.add("lift"); navigator.vibrate?.(8); } }, 260);
   });
   boardEl.addEventListener("pointermove", e => {
+    if (resize && e.pointerId === resize.pid) {
+      const d = ((e.clientX - resize.x0) + (e.clientY - resize.y0)) / 2;
+      const k = Math.max(0, Math.min(SIZES.length - 1, resize.start + Math.round(d / resize.unit)));
+      if (setSize(selected, SIZES[k], !resize.committed)) { resize.committed = true; draw(); }
+      return;
+    }
     if (!drag || e.pointerId !== drag.pid) return;
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0, dist = Math.hypot(dx, dy);
     if (!drag.armed) { if (dist > 8) { drag.cancelled = true; clearDrag(); } return; }
@@ -725,16 +761,24 @@ async function boardView(slug, myNav) {
       drag.over = over;
     }
   });
+  const endResize = () => {
+    if (!resize) return;
+    const changed = resize.committed;
+    resize = null;
+    boardEl.classList.remove("is-resizing");
+    if (changed) { drawSel(); save(); }
+  };
   boardEl.addEventListener("pointerup", e => {
+    if (resize && e.pointerId === resize.pid) { endResize(); return; }
     if (!drag || e.pointerId !== drag.pid) return;
     const d = drag;
     clearDrag();
     if (d.started) { if (d.over >= 0) move(d.i, d.over, false); }
     else select(d.i === selected ? -1 : d.i);
   });
-  boardEl.addEventListener("pointercancel", clearDrag);
+  boardEl.addEventListener("pointercancel", () => { clearDrag(); endResize(); });
   // Once a long press arms a touch drag, stop the page from scrolling under the finger.
-  const onTouchMove = e => { if (drag?.armed) e.preventDefault(); };
+  const onTouchMove = e => { if (drag?.armed || resize) e.preventDefault(); };
   boardEl.addEventListener("touchmove", onTouchMove, { passive: false });
   boardEl.addEventListener("contextmenu", e => { if (drag?.touch) e.preventDefault(); });
 
@@ -747,6 +791,8 @@ async function boardView(slug, myNav) {
     if (typing || selected < 0) return;
     if (e.key === "Escape") select(-1);
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeSel(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); stepSize(1); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); stepSize(-1); }
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); move(selected, selected - 1); }
     else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); move(selected, selected + 1); }
   };
