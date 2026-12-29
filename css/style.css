@@ -85,86 +85,133 @@ img { display: block; }
 .strip span { aspect-ratio: 1; background: #f2f2f2; overflow: hidden; }
 .strip img { width: 100%; height: 100%; object-fit: cover; }
 
-/* View switch: options on a hairline track, a black bar that slides to the chosen one. */
-.sl { position: relative; display: flex; flex-direction: column; padding-left: 12px; }
+/* View switch: options on a hairline track, a black bar that slides to the chosen one.
+   A column by default; .h makes a row with the track underneath. */
+.sl { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding-left: 12px; }
 .sl > .track { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--rule); pointer-events: none; }
 .sl > .bar {
   position: absolute; left: -1px; top: 0; width: 3px; border-radius: 1px; background: var(--fg); pointer-events: none;
   height: var(--on-h, 0px); transform: translateY(var(--on-y, 0px)); opacity: 0;
-  transition: transform .15s ease, height .15s ease, opacity .5s ease;
+  transition: transform .15s ease, height .15s ease, width .15s ease, opacity .5s ease;
 }
+.sl.h { flex-direction: row; flex-wrap: wrap; column-gap: 14px; padding: 0 0 var(--u); }
+.sl.h > .track { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 1px; }
+/* In a row the bar sits under the chosen option, even when the options wrap onto two lines. */
+.sl.h > .bar { left: 0; top: 0; height: 3px; width: var(--on-w, 0px); transform: translate(var(--on-x, 0px), calc(var(--on-y, 0px) + var(--on-h, 0px) + var(--u) - 2px)); }
 .sl > .bar[data-placed] { opacity: 1; }
 .sl > button { all: unset; cursor: pointer; color: var(--light); }
-.sl > button[aria-current="true"] { color: var(--fg); }
+.sl > button[aria-checked="true"] { color: var(--fg); }
 @media (hover: hover) { .sl > button:hover { color: var(--fg); } }
 .sl > button:focus-visible { outline: 1px solid var(--link); outline-offset: 2px; }
 .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
 
+.lbl.inline { display: inline; }
+.small { font-size: 11px; line-height: 15px; }
+.text-button.strong { font-weight: 600; }
+.acts { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: var(--u); }
+
+/* Settings: collapsible groups. The summary reads like a label with a +/– at the end. */
+.maker .side { max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; padding-bottom: var(--line); scrollbar-width: thin; }
+.side details { border-top: 1px solid var(--fg); }
+.side details:last-child { border-bottom: 1px solid var(--rule); }
+.side details + details { border-top-color: var(--rule); }
+.side summary { list-style: none; cursor: pointer; padding: 5px 0 calc(2 * var(--u)); display: flex; justify-content: space-between; user-select: none; }
+.side summary::-webkit-details-marker { display: none; }
+.side summary::after { content: "+"; color: var(--light); }
+.side details[open] > summary::after { content: "–"; }
+.side summary:focus-visible { outline: 1px solid var(--link); outline-offset: 2px; }
+.gbody { padding-bottom: var(--line); }
+.gbody > * + * { margin-top: var(--line); }
 .field { display: block; }
-.field input { display: block; }
-.actions { display: flex; flex-direction: column; align-items: flex-start; }
+.field input, .field textarea {
+  all: unset; display: block; box-sizing: border-box; width: 100%; min-height: var(--line); box-shadow: inset 0 -1px var(--fg); font: inherit; overflow-wrap: anywhere;
+}
+.field textarea { white-space: pre-wrap; resize: vertical; padding-bottom: 2px; }
+.field input::placeholder, .field textarea::placeholder { color: var(--light); }
+.range { display: block; }
+.range .val { color: var(--fg); float: right; }
+.range input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--line); background: transparent; margin: 0; cursor: pointer; }
+.range input::-webkit-slider-runnable-track { height: 1px; background: var(--rule); }
+.range input::-moz-range-track { height: 1px; background: var(--rule); }
+.range input::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 15px; margin-top: -7px; background: var(--fg); border: 0; border-radius: 1px; }
+.range input::-moz-range-thumb { width: 9px; height: 15px; background: var(--fg); border: 0; border-radius: 1px; }
+.range input:focus-visible { outline: 1px solid var(--link); outline-offset: 2px; }
+.ratio { display: flex; gap: 8px; align-items: baseline; }
+.ratio input { all: unset; width: 4.5ch; box-shadow: inset 0 -1px var(--fg); text-align: center; -moz-appearance: textfield; }
+.ratio input::-webkit-inner-spin-button { display: none; }
+.color { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.color input { -webkit-appearance: none; appearance: none; width: 28px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
+.color input::-webkit-color-swatch-wrapper { padding: 0; }
+.color input::-webkit-color-swatch { border: 1px solid var(--rule); border-radius: 1px; }
+.color input::-moz-color-swatch { border: 1px solid var(--rule); border-radius: 1px; }
 
 /* The board: a sheet of paper, elements placed by board.js in board pixels. */
-.stagebox { display: flex; justify-content: flex-start; }
+.stagebox { display: flex; justify-content: flex-start; min-width: 0; }
 .board {
-  position: relative; overflow: hidden; flex: none;
-  box-shadow: 0 0 0 1px var(--rule);
-  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-feature-settings: "tnum" 1;
+  position: relative; overflow: hidden; flex: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1px var(--rule); -webkit-touch-callout: none;
+  font-feature-settings: normal; /* canvas can't do tabular figures; keep screen and PNG identical */
 }
-.board .b-img, .board .b-text { position: absolute; cursor: grab; }
-.board .b-img img { width: 100%; height: 100%; }
-.board .b-text { text-align: center; overflow: hidden; }
-.board .b-label { position: absolute; white-space: nowrap; }
-.board .b-empty { position: absolute; display: flex; align-items: center; justify-content: center; }
-.board .b-x {
-  all: unset; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; line-height: 17px; text-align: center;
-  background: #fff; color: #000; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity .12s ease;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.08);
-}
-.board .b-img:hover .b-x, .board .b-text:hover .b-x, .board .b-x:focus-visible { opacity: 1; }
-.board .dragging { opacity: .35; }
-.board .over { outline: 1px solid var(--link); outline-offset: -1px; }
+.board .b-tile { position: absolute; overflow: hidden; cursor: grab; touch-action: manipulation; transition: transform .2s ease, opacity .15s ease; }
+.board .b-img img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.board .b-text { text-align: center; }
+.board .b-label { position: absolute; white-space: nowrap; overflow: hidden; pointer-events: none; }
+.board .b-empty { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; }
+.board .sel { outline: 2px solid var(--link); outline-offset: 2px; overflow: visible; z-index: 3; }
+.board .sel img { border-radius: inherit; }
+.board .lift { transform: scale(.97); }
+.board .dragging { transition: none; z-index: 5; opacity: .85; cursor: grabbing; pointer-events: none; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.board .over { outline: 2px solid var(--link); outline-offset: -2px; }
+.board.is-dragging { cursor: grabbing; }
 
-.boardmeta { display: flex; justify-content: space-between; gap: var(--g); margin-top: var(--line); color: var(--gray); }
+.boardbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--u) var(--g); margin-top: var(--line); }
+.boardbar .right { justify-content: flex-end; }
+#save-note:empty { display: none; }
+#save-note { margin-top: var(--u); }
+
+/* The selected tile's options. */
+.selbar { margin-top: calc(2 * var(--line)); border-top: 1px solid var(--fg); padding-top: 5px; max-width: 760px; }
+.selhead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--u) var(--g); }
+.selbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--line) var(--g); margin-top: var(--line); }
+.selbody .wide { grid-column: 1 / -1; }
+.focus { display: grid; grid-template-columns: repeat(3, 14px); gap: 4px; padding-top: 2px; }
+.focus .dot { all: unset; width: 14px; height: 14px; box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+.focus .dot:hover { box-shadow: inset 0 0 0 1px var(--fg); }
+.focus .dot.on { background: var(--fg); box-shadow: none; }
+.focus .dot:focus-visible { outline: 1px solid var(--link); outline-offset: 1px; }
 
 /* The channel's blocks, to pick from. Picked ones carry their place on the board. */
 .pool { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--tile-gap); }
-.pool button {
-  all: unset; position: relative; aspect-ratio: 1; cursor: pointer; background: #f2f2f2; overflow: hidden;
-}
+.pool button { all: unset; position: relative; aspect-ratio: 1; cursor: pointer; background: #f2f2f2; overflow: hidden; }
 .pool img { width: 100%; height: 100%; object-fit: cover; transition: opacity .12s ease; }
 .pool .txt { position: absolute; inset: 0; padding: 6px; font-size: 10px; line-height: 13px; color: #444; overflow: hidden; }
 .pool button[aria-pressed="true"] img, .pool button[aria-pressed="true"] .txt { opacity: .28; }
-.pool button[aria-pressed="true"]::after {
-  content: attr(data-n); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #000;
-}
+.pool button[aria-pressed="true"]::after { content: attr(data-n); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #000; }
+.pool.full button[aria-pressed="false"] { cursor: not-allowed; opacity: .5; }
 .pool button:focus-visible { outline: 1px solid var(--link); outline-offset: -1px; }
-.poolhead { display: flex; justify-content: space-between; gap: var(--g); margin: calc(2 * var(--line)) 0 var(--line); }
-.poolhead .gray { white-space: nowrap; }
-.poolfoot { margin-top: var(--line); }
+.pool .empty { grid-column: 1 / -1; padding: var(--line) 0; }
+.poolhead { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: var(--u) var(--g); margin: calc(2 * var(--line)) 0 var(--line); }
+.poolfoot { margin-top: var(--line); display: flex; gap: 12px; }
 
-/* Phones: one column, settings above the work. */
+/* Your boards: forget link sits with the count. */
+.rows .forget { font-size: inherit; }
+
+/* Phones: one column. The board first, then its settings, then the blocks. */
 @media (max-width: 760px) {
   .wrap { grid-template-columns: minmax(0, 1fr); }
   .side, .work { grid-column: 1 / -1; position: static; }
-  .side { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--g); padding-top: var(--line); }
-  .side > .wide { grid-column: 1 / -1; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .intro, .how { grid-column: 1 / -1; }
   .rows .cols { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .rows .t { grid-column: span 7; }
+  .rows .t { grid-column: span 6; }
   .rows .by { display: none; }
-  .rows .n { grid-column: span 3; }
+  .rows .n { grid-column: span 4; }
   .strip { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .strip span:nth-child(n+9) { display: none; }
   .pool { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  /* The maker on a phone: the board first, then its settings, then the blocks to pick. */
   .maker .work { display: contents; }
-  .maker .stagebox, .maker .boardmeta { order: 0; }
-  .maker .stagebox { padding-top: var(--line); }
-  .maker .side { order: 1; padding-top: calc(2 * var(--line)); }
-  .maker .poolhead, .maker .pool, .maker .poolfoot { order: 2; }
-  .boardmeta .hint { display: none; }
+  .maker .stagebox { order: 0; padding-top: var(--line); }
+  .maker .boardbar, .maker #save-note, .maker .selbar { order: 1; }
+  .maker .side { order: 2; max-height: none; overflow: visible; padding: calc(2 * var(--line)) 0 0; }
+  .maker .poolhead, .maker .pool, .maker .poolfoot { order: 3; }
 }
-/* Touch screens have no hover: keep the remove buttons showing. */
-@media (hover: none) { .board .b-x { opacity: .9; } }
