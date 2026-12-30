@@ -21,9 +21,11 @@ export const FORMATS = {
 };
 
 export const FONTS = {
-  sans:  { label: "Sans", family: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif', load: "Inter", bold: 600 },
+  areal: { label: "Areal", family: '"Areal", Arial, "Helvetica Neue", Helvetica, sans-serif', load: "Areal", bold: 700 },
+  arealmono: { label: "Areal Mono", family: '"Areal Mono", "JetBrains Mono", ui-monospace, Menlo, monospace', load: "Areal Mono", bold: 700 },
+  sans:  { label: "Inter", family: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif', load: "Inter", bold: 600 },
   serif: { label: "Serif", family: '"Instrument Serif", Georgia, "Times New Roman", serif', load: "Instrument Serif", bold: 400 },
-  mono:  { label: "Mono", family: '"JetBrains Mono", ui-monospace, Menlo, monospace', load: "JetBrains Mono", bold: 600 },
+  mono:  { label: "JetBrains Mono", family: '"JetBrains Mono", ui-monospace, Menlo, monospace', load: "JetBrains Mono", bold: 600 },
 };
 
 // Image filters as CSS filter functions; the PNG applies the same math to pixels.
@@ -39,7 +41,7 @@ export const DEFAULTS = {
   layout: "grid", count: 0, fit: "cover", gap: 1, margin: 6, radius: 0,
   format: "portrait", ratioW: 3, ratioH: 4,
   paper: "white", paperColor: "#e8e2d6", filter: "none",
-  font: "sans", header: "split", titleSize: "s", footer: "on",
+  font: "areal", header: "split", titleSize: "s", footer: "on",
   captions: "off", quotes: "tinted", quoteSize: "m", exportSize: "large",
 };
 
@@ -143,7 +145,7 @@ function captionFor(it, mode) {
 export function model(board, W) {
   const s = { ...DEFAULTS, ...board.settings };
   const paper = paperColors(s);
-  const font = FONTS[s.font] || FONTS.sans;
+  const font = FONTS[s.font] || FONTS.areal;
   const fam = font.family;
   const ratio = ratioOf(s);
   // Margins and type scale with the sheet's area, so a wide desktop board and a tall phone
@@ -358,7 +360,7 @@ function clipRound(ctx, x, y, w, h, r) {
 }
 
 async function draw(m, scale) {
-  const fams = [...new Set([m.font.load, "Inter"])];
+  const fams = [...new Set([m.font.load])];
   await Promise.all(fams.flatMap(f => [document.fonts.load(`400 16px "${f}"`), document.fonts.load(`600 16px "${f}"`)])).catch(() => {});
   const c = document.createElement("canvas");
   c.width = Math.round(m.W * scale);

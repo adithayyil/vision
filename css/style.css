@@ -1,5 +1,7 @@
 /* vision. After hue (hue.youlikemodernart.com) and ndg.is: one 13px type size, an 18px
    baseline, twelve columns. Settings take two columns, the work takes ten. */
+/* Type is Areal, Are.na's typeface, loaded from fonts/ by app.js (the files aren't in the
+   repo; see js/config.js). Without them it falls back to Arial, which Areal revives. */
 :root {
   --u: 6px; --line: 18px; --m: 16px; --g: 16px;
   --fg: #000; --bg: #fff; --gray: #666; --light: #777; --rule: #ddd; --link: #00e;
@@ -9,7 +11,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
-  font: 13px/var(--line) Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 13px/var(--line) "Areal", Arial, "Helvetica Neue", Helvetica, sans-serif;
   color: var(--fg); background: var(--bg); font-feature-settings: "tnum" 1;
 }
 main { flex: 1; outline: none; }
@@ -37,7 +39,7 @@ img { display: block; }
   padding: 12px var(--m); background: var(--bg);
 }
 .header-links { display: flex; gap: var(--g); min-width: 0; }
-.wordmark { color: var(--fg); text-decoration: none; font-weight: 600; }
+.wordmark { color: var(--fg); text-decoration: none; font-weight: 700; }
 .top .ch { color: var(--fg); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top .ch:hover { text-decoration: underline; }
 .header-right { flex: none; display: flex; gap: var(--g); }

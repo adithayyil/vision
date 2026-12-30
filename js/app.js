@@ -1,6 +1,6 @@
 import * as auth from "./auth.js";
 import * as arena from "./arena.js";
-import { FEATURED } from "./config.js";
+import { FEATURED, AREAL_DIR } from "./config.js";
 import { model, renderDOM, toPNG, ratioOf, PAPERS, FORMATS, FONTS, FILTERS, DEFAULTS } from "./board.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -8,6 +8,20 @@ const main = $("#main");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = n => (n == null ? "" : Number(n).toLocaleString("en-US"));
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
+
+// Areal, when configured (see config.js). Loaded with the FontFace API so nothing is
+// requested when it isn't, and a missing file just leaves Arial in place.
+if (AREAL_DIR && window.FontFace) {
+  const faces = [
+    ["Areal", "ABCAreal-Regular", "400"], ["Areal", "ABCAreal-Medium", "500"], ["Areal", "ABCAreal-Bold", "700"],
+    ["Areal Mono", "ABCArealMono-Regular", "400"], ["Areal Mono", "ABCArealMono-Bold", "700"],
+  ];
+  for (const [family, file, weight] of faces) {
+    const f = new FontFace(family, `url("${AREAL_DIR}${file}.woff2") format("woff2")`, { weight, display: "swap" });
+    document.fonts.add(f);
+    if (weight === "400" || family === "Areal") f.load().catch(() => console.warn(`${file} didn't load; falling back.`));
+  }
+}
 
 let authNote = "";
 let cleanup = () => {};
@@ -399,7 +413,7 @@ async function boardView(slug, myNav) {
           { value: "split", label: "Split" }, { value: "stacked", label: "Stacked" }, { value: "centered", label: "Centered" }, { value: "off", label: "Off" }], s.header, { h: true })}</div>
         <div class="ctl"><span class="lbl">Title size</span>${switchHTML("titleSize", [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }], s.titleSize, { h: true })}</div>
         <div class="ctl"><span class="lbl">Show footer</span>${switchHTML("footer", [{ value: "on", label: "On" }, { value: "off", label: "Off" }], s.footer, { h: true })}</div>
-        <div class="ctl"><span class="lbl">Font</span>${switchHTML("font", Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label })), s.font, { h: true })}</div>
+        <div class="ctl"><span class="lbl">Font</span>${switchHTML("font", Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label })), s.font)}</div>
         <div class="ctl"><span class="lbl">Captions</span>${switchHTML("captions", [{ value: "off", label: "Off" }, { value: "mine", label: "Mine" }, { value: "all", label: "All" }], s.captions, { h: true })}</div>`) +
       group("layout", "Layout", `
         <div class="ctl"><span class="lbl">Layout</span>${switchHTML("layout", [

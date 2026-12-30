@@ -40,6 +40,18 @@
                 --branch "''${DEPLOY_BRANCH:-main}" \
                 --commit-dirty=true "$@"
             '')
+
+            # `deploy-fonts`: Areal (gitignored fonts/) + fonts-host/_worker.js to the
+            # vision-fonts Pages project, which serves them only to vision's origins.
+            (writeShellScriptBin "deploy-fonts" ''
+              set -euo pipefail
+              ls fonts/*.woff2 >/dev/null 2>&1 || { echo "no fonts/*.woff2 here (see js/config.js)"; exit 1; }
+              out="$(mktemp -d)"
+              trap 'rm -rf "$out"' EXIT
+              cp fonts/*.woff2 fonts-host/_worker.js "$out"/
+              exec ${wrangler}/bin/wrangler pages deploy "$out" \
+                --project-name "''${FONTS_PROJECT:-vision-fonts}" --branch main --commit-dirty=true "$@"
+            '')
           ];
         };
       });
