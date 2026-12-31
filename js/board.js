@@ -14,6 +14,7 @@ export const FORMATS = {
   square:   { label: "Square", ratio: 1 },
   portrait: { label: "Portrait 4:5", ratio: 4 / 5 },
   print:    { label: "Print A-size", ratio: 1 / Math.SQRT2 },
+  letter:   { label: "Letter", ratio: 8.5 / 11 },
   phone:    { label: "Phone", ratio: 9 / 19.5 },
   desktop:  { label: "Desktop 16:9", ratio: 16 / 9 },
   custom:   { label: "Custom", ratio: null },

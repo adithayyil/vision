@@ -162,7 +162,7 @@ function landing() {
       <div class="cols">
         <div class="intro">
           <p><b>vision</b> makes a vision board out of an Are.na channel: pick the blocks that matter, arrange them on a quiet sheet, and save it as an image.</p>
-          <p class="gray">Grid, rows, columns, a feature, or a loose salon hang. Square, portrait, print, a phone or desktop wallpaper, or any shape you like.</p>
+          <p class="gray">Grid, rows, columns, a feature, or a loose salon hang. Square, portrait, A-size or letter print, a phone or desktop wallpaper, or any shape you like.</p>
         </div>
         <div class="how">
           <span class="lbl">Open a channel</span>
